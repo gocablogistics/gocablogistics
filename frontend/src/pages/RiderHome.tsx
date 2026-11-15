@@ -46,6 +46,7 @@ export default function RiderHome() {
 
   const [ride, setRide] = useState<ActiveRideOut | null>(null);
   const [loadingRide, setLoadingRide] = useState(true);
+  const [rideCheckError, setRideCheckError] = useState<string | null>(null);
   const [liveMessage, setLiveMessage] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
@@ -111,6 +112,26 @@ export default function RiderHome() {
   // unmount the entire active-ride screen (map, chat, pay button) mid-trip
   // every time. Reset on logout so a fresh login still loads normally.
   const hasLoadedRideRef = useRef(false);
+
+  function loadActiveRide(token: string) {
+    setLoadingRide(true);
+    setRideCheckError(null);
+    getActiveRide(token)
+      .then((r) => applyRide(r))
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 404) return;
+        console.error("Failed to load active ride", err);
+        // A 404 means "no active ride" — safe to fall through to the
+        // booking screen. Anything else (network error, timeout, 500) is
+        // unknown: we can't tell whether the rider actually has a trip in
+        // progress, so showing the booking screen here could let them
+        // start a second ride on top of one the server already has. Keep
+        // `ride` null/unset and show a retry prompt instead of guessing.
+        setRideCheckError("Couldn't check your trip status. Please try again.");
+      })
+      .finally(() => setLoadingRide(false));
+  }
+
   useEffect(() => {
     if (!accessToken) {
       hasLoadedRideRef.current = false;
@@ -124,15 +145,7 @@ export default function RiderHome() {
     // above skips that second run, so a cleanup that discards this fetch's
     // result would leave the screen stuck on "Checking for an active trip…"
     // forever. Setting state after an unmount is harmless in React 18.
-    setLoadingRide(true);
-    getActiveRide(accessToken)
-      .then((r) => applyRide(r))
-      .catch((err) => {
-        if (!(err instanceof ApiError && err.status === 404)) {
-          console.error("Failed to load active ride", err);
-        }
-      })
-      .finally(() => setLoadingRide(false));
+    loadActiveRide(accessToken);
   }, [accessToken]);
 
   useEffect(() => {
@@ -458,6 +471,21 @@ export default function RiderHome() {
         .then(setMessages)
         .catch(() => {});
     }
+  }
+
+  if (!loadingRide && !ride && rideCheckError) {
+    return (
+      <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 bg-[#20241f] text-slate-100 px-8 text-center">
+        <p className="text-red-400 text-sm">{rideCheckError}</p>
+        <button
+          type="button"
+          onClick={() => accessToken && loadActiveRide(accessToken)}
+          className="px-6 py-2.5 rounded-full bg-[#1be451] text-neutral-900 font-bold text-sm"
+        >
+          Try again
+        </button>
+      </div>
+    );
   }
 
   if (!loadingRide && !ride) {

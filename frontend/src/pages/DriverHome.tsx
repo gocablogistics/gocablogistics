@@ -51,6 +51,7 @@ export default function DriverHome() {
   const [payouts, setPayouts] = useState<PayoutOut[]>([]);
   const [driverPosition, setDriverPosition] = useState<{ lat: number; lng: number } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [toggling, setToggling] = useState(false);
   const [toggleError, setToggleError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -113,11 +114,29 @@ export default function DriverHome() {
     if (hasLoadedDashboardRef.current) return;
     hasLoadedDashboardRef.current = true;
     setLoading(true);
+    setLoadError(null);
     refreshAll()
-      .catch((err) => console.error("Failed to load driver dashboard", err))
+      .catch((err) => {
+        console.error("Failed to load driver dashboard", err);
+        // Unknown whether this driver actually has an active ride — fall
+        // through to the browse screen here could let them go online and
+        // pick up a new ride on top of one the server already has them on.
+        setLoadError("Couldn't load your dashboard. Please try again.");
+      })
       .finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accessToken]);
+
+  function retryDashboardLoad() {
+    setLoading(true);
+    setLoadError(null);
+    refreshAll()
+      .catch((err) => {
+        console.error("Failed to load driver dashboard", err);
+        setLoadError("Couldn't load your dashboard. Please try again.");
+      })
+      .finally(() => setLoading(false));
+  }
 
   // Poll for nearby rides while online and not on a trip.
   useEffect(() => {
@@ -475,6 +494,21 @@ export default function DriverHome() {
 
   if (loading) {
     return <Loader message="Getting your dashboard ready" />;
+  }
+
+  if (loadError && !activeRide) {
+    return (
+      <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 bg-[#20241f] text-slate-100 px-8 text-center">
+        <p className="text-red-400 text-sm">{loadError}</p>
+        <button
+          type="button"
+          onClick={retryDashboardLoad}
+          className="px-6 py-2.5 rounded-full bg-[#1be451] text-neutral-900 font-bold text-sm"
+        >
+          Try again
+        </button>
+      </div>
+    );
   }
 
   if (activeRide) {
