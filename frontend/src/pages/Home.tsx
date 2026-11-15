@@ -65,25 +65,25 @@ export default function Home() {
           <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
             <path
               d="M0,0 C150,90 350,-40 500,65 C650,140 900,10 1200,45 L1200,120 L0,120 Z"
-              fill="#20241f"
+              fill="#ffffff"
             />
           </svg>
         </div>
       </div>
 
-      <div className="relative bg-[#20241f] px-8 pt-2 pb-10 flex flex-col justify-between items-center text-center flex-1 z-20">
+      <div className="relative bg-white px-8 pt-2 pb-10 flex flex-col justify-between items-center text-center flex-1 z-20">
         <div className="flex items-center justify-center space-x-2 my-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-white opacity-80" />
-          <span className="w-2.5 h-2.5 rounded-full bg-white opacity-80" />
-          <span className="w-9 h-3 rounded-full bg-[#1be451]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-neutral-300" />
+          <span className="w-2.5 h-2.5 rounded-full bg-neutral-300" />
+          <span className="w-9 h-3 rounded-full bg-black" />
         </div>
 
         <div className="my-auto space-y-3 max-w-[320px]">
-          <h1 className="text-white text-2xl sm:text-[26px] font-extrabold tracking-tight leading-snug">
+          <h1 className="text-neutral-900 text-2xl sm:text-[26px] font-extrabold tracking-tight leading-snug">
             Bike Dispatch, <br />
-            <span className="italic font-black text-white tracking-wide">On Demand</span>
+            <span className="italic font-black text-neutral-900 tracking-wide">On Demand</span>
           </h1>
-          <p className="text-slate-300/80 text-sm font-normal leading-relaxed px-2">
+          <p className="text-neutral-500 text-sm font-normal leading-relaxed px-2">
             Parcels, packages, and people, moved fast by GoCab riders near you.
           </p>
         </div>
