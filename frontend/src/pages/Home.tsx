@@ -94,11 +94,9 @@ export default function Home() {
         <button
           type="button"
           onClick={() => navigate(destination)}
-          className="w-full h-[62px] mt-6 bg-white rounded-full p-1.5 shadow-xl active:scale-[0.98] transition-transform"
+          className="w-full h-[62px] mt-10 bg-black text-white rounded-full font-semibold text-base shadow-xl active:scale-[0.98] transition-transform"
         >
-          <span className="w-full h-full bg-black text-white rounded-full flex items-center justify-center font-semibold text-base">
-            {user ? "Welcome back" : "Continue"}
-          </span>
+          {user ? "Welcome back" : "Continue"}
         </button>
 
       </div>
