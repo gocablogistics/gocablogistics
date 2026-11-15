@@ -9,7 +9,7 @@ from ninja_extra.exceptions import APIException
 
 from .auth.router import router as auth_router
 from .notifications.router import router as notifications_router
-from .rides.router import router as rides_router
+from .rides.router import ActiveRideConflict, router as rides_router
 from ..services.payment_service import handle_paystack_webhook, verify_paystack_signature
 from ..services.payout_service import list_bank_options, run_weekly_payouts, send_weekly_payout_reminder
 from ..services.stale_ride_service import sweep_stale_rides
@@ -120,6 +120,16 @@ def send_weekly_payout_reminder_endpoint(request):
     if not settings.STALE_SWEEP_SECRET or provided != settings.STALE_SWEEP_SECRET:
         return HttpResponse(status=401)
     return send_weekly_payout_reminder()
+
+
+@api.exception_handler(ActiveRideConflict)
+def handle_active_ride_conflict(request, exc: ActiveRideConflict):
+    """Carries a stable `code` alongside the human-readable message so
+    clients can branch on it instead of pattern-matching the English text
+    (see ActiveRideConflict's own docstring)."""
+    return api.create_response(
+        request, {"detail": exc.message, "code": "active_ride_exists"}, status=409
+    )
 
 
 @api.exception_handler(APIException)

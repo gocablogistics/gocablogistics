@@ -251,8 +251,12 @@ export default function BookingScreen({
     } catch (err) {
       // 409 = the price moved since the estimate: drop the stale figure so
       // the rider re-estimates instead of confirming a number that's gone.
-      if (err instanceof ApiError && err.status === 409 && !/active ride/i.test(err.message)) {
-        setEstimate(null);
+      // Told apart from the other 409 (an active ride already exists) by
+      // the backend's stable `code` field, not by matching message text —
+      // that would silently break if the wording ever changed.
+      if (err instanceof ApiError && err.status === 409) {
+        const code = (err.body as Record<string, unknown> | null)?.code;
+        if (code !== "active_ride_exists") setEstimate(null);
       }
       setError(err instanceof ApiError ? err.message : "Could not send your request.");
     } finally {

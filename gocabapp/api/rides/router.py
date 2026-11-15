@@ -93,6 +93,19 @@ from .schemas import (
 router = Router(tags=["rides"])
 
 
+class ActiveRideConflict(Exception):
+    """A rider already has an active ride, raised instead of a plain
+    HttpError so the response carries a stable machine-readable `code`
+    (registered in api/main.py's exception_handler) — the frontend was
+    previously telling this 409 apart from the "price moved, re-estimate"
+    409 by regex-matching the English message text, which would silently
+    break if that wording ever changed."""
+
+    def __init__(self, message: str):
+        self.message = message
+        super().__init__(message)
+
+
 def _passenger_name(user) -> str:
     return display_name(user, "rider", "Rider")
 
@@ -161,9 +174,8 @@ def request_ride(request, payload: RequestRideIn):
     if RideRequest.objects.filter(
         passenger=request.user, status__in=["pending", "accepted", "started"]
     ).exists():
-        raise HttpError(
-            409,
-            "You already have an active ride. Finish or cancel it before booking another.",
+        raise ActiveRideConflict(
+            "You already have an active ride. Finish or cancel it before booking another."
         )
     unpaid = get_unpaid_completed_ride(request.user)
     if unpaid:
@@ -237,9 +249,8 @@ def request_ride(request, payload: RequestRideIn):
         # requests can both pass it before either row exists) — the DB's
         # one_active_ride_per_rider constraint is the real backstop; this
         # just turns that into the same clean error instead of a 500.
-        raise HttpError(
-            409,
-            "You already have an active ride. Finish or cancel it before booking another.",
+        raise ActiveRideConflict(
+            "You already have an active ride. Finish or cancel it before booking another."
         )
     # NOTE: post_save signal handles driver broadcast — mirrors rider_views.request_ride.
 
