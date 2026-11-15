@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import SlideToContinue from "../components/SlideToContinue";
 import Loader from "../components/Loader";
 
 export default function Home() {
@@ -88,13 +89,11 @@ export default function Home() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => navigate(destination)}
-          className="w-full h-[62px] bg-[#1be451] text-neutral-900 rounded-full font-bold text-base shadow-xl active:scale-[0.98] transition-transform"
-        >
-          {user ? "Welcome back" : "Continue"}
-        </button>
+        <SlideToContinue
+          label="Continue"
+          successLabel={user ? "Welcome back!" : "Let's go!"}
+          onComplete={() => navigate(destination)}
+        />
 
       </div>
     </div>
