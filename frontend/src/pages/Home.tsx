@@ -78,7 +78,7 @@ export default function Home() {
         <div className="flex items-center justify-center space-x-2 my-2">
           <span className="w-2.5 h-2.5 rounded-full bg-white opacity-80" />
           <span className="w-2.5 h-2.5 rounded-full bg-white opacity-80" />
-          <span className="w-9 h-3 rounded-full bg-[#1be451]" />
+          <span className="w-9 h-3 rounded-full bg-black" />
         </div>
 
         <div className="my-auto space-y-3 max-w-[320px]">
@@ -94,7 +94,7 @@ export default function Home() {
         <button
           type="button"
           onClick={() => navigate(destination)}
-          className="w-full h-[62px] bg-white rounded-full p-1.5 shadow-xl active:scale-[0.98] transition-transform"
+          className="w-full h-[62px] mt-6 bg-white rounded-full p-1.5 shadow-xl active:scale-[0.98] transition-transform"
         >
           <span className="w-full h-full bg-black text-white rounded-full flex items-center justify-center font-semibold text-base">
             {user ? "Welcome back" : "Continue"}
