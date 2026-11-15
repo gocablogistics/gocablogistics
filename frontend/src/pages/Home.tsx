@@ -32,8 +32,11 @@ export default function Home() {
   if (loading || user) return <Loader />;
 
   return (
-    <div className="relative w-full max-w-[480px] mx-auto min-h-dvh bg-[#20241f] flex flex-col text-slate-100">
-      <div className="relative bg-[#8c978f] pt-10 pb-16 px-6 flex flex-col items-center flex-[1.3] justify-between">
+    <div
+      className="relative w-full max-w-[480px] mx-auto overflow-hidden bg-[#20241f] flex flex-col text-slate-100"
+      style={{ height: "calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom))" }}
+    >
+      <div className="relative bg-[#8c978f] pt-10 pb-16 px-6 flex flex-col items-center flex-[1.3] min-h-0 justify-between">
         {/* Logo */}
         <div className="flex flex-col items-center z-10 pt-2">
           <div className="flex items-center space-x-2">
@@ -53,11 +56,11 @@ export default function Home() {
         </div>
 
         {/* Rider illustration */}
-        <div className="relative my-auto w-full flex items-center justify-center animate-float z-10">
+        <div className="relative flex-1 min-h-0 w-full flex items-center justify-center animate-float z-10">
           <img
             src="/bike-rider.png"
             alt="GoCab Rider Illustration"
-            className="w-full h-auto object-contain drop-shadow-2xl"
+            className="max-h-full max-w-full object-contain drop-shadow-2xl"
           />
         </div>
 
@@ -71,7 +74,7 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="relative bg-[#20241f] px-8 pt-2 pb-10 flex flex-col justify-between items-center text-center flex-1 z-20">
+      <div className="relative bg-[#20241f] px-8 pt-2 pb-10 flex flex-col justify-between items-center text-center flex-1 min-h-0 z-20">
         <div className="flex items-center justify-center space-x-2 my-2">
           <span className="w-2.5 h-2.5 rounded-full bg-white opacity-80" />
           <span className="w-2.5 h-2.5 rounded-full bg-white opacity-80" />
