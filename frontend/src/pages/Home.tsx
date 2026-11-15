@@ -32,8 +32,8 @@ export default function Home() {
   if (loading || user) return <Loader />;
 
   return (
-    <div className="relative w-full max-w-[480px] mx-auto min-h-dvh bg-[#20241f] flex flex-col text-slate-100">
-      <div className="relative bg-[#8c978f] pt-10 pb-16 px-6 flex flex-col items-center flex-[1.3] justify-between">
+    <div className="relative w-full max-w-[480px] mx-auto h-dvh overflow-hidden bg-white flex flex-col text-slate-900">
+      <div className="relative bg-[#8c978f] pt-8 pb-10 px-6 flex flex-col items-center flex-[1.3] min-h-0 justify-between">
         {/* Logo */}
         <div className="flex flex-col items-center z-10 pt-2">
           <div className="flex items-center space-x-2">
@@ -53,11 +53,11 @@ export default function Home() {
         </div>
 
         {/* Rider illustration */}
-        <div className="relative my-auto w-full flex items-center justify-center animate-float z-10">
+        <div className="relative flex-1 min-h-0 w-full flex items-center justify-center animate-float z-10">
           <img
             src="/bike-rider.png"
             alt="GoCab Rider Illustration"
-            className="w-full h-auto object-contain drop-shadow-2xl"
+            className="max-h-full max-w-full object-contain drop-shadow-2xl"
           />
         </div>
 
@@ -65,25 +65,25 @@ export default function Home() {
           <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
             <path
               d="M0,0 C150,90 350,-40 500,65 C650,140 900,10 1200,45 L1200,120 L0,120 Z"
-              fill="#20241f"
+              fill="#ffffff"
             />
           </svg>
         </div>
       </div>
 
-      <div className="relative bg-[#20241f] px-8 pt-2 pb-10 flex flex-col justify-between items-center text-center flex-1 z-20">
+      <div className="relative bg-white px-8 pt-2 pb-8 flex flex-col justify-between items-center text-center flex-1 min-h-0 z-20">
         <div className="flex items-center justify-center space-x-2 my-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-white opacity-80" />
-          <span className="w-2.5 h-2.5 rounded-full bg-white opacity-80" />
-          <span className="w-9 h-3 rounded-full bg-[#1be451]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-neutral-300" />
+          <span className="w-2.5 h-2.5 rounded-full bg-neutral-300" />
+          <span className="w-9 h-3 rounded-full bg-black" />
         </div>
 
         <div className="my-auto space-y-3 max-w-[320px]">
-          <h1 className="text-white text-2xl sm:text-[26px] font-extrabold tracking-tight leading-snug">
+          <h1 className="text-neutral-900 text-2xl sm:text-[26px] font-extrabold tracking-tight leading-snug">
             Bike Dispatch, <br />
-            <span className="italic font-black text-white tracking-wide">On Demand</span>
+            <span className="italic font-black text-neutral-900 tracking-wide">On Demand</span>
           </h1>
-          <p className="text-slate-300/80 text-sm font-normal leading-relaxed px-2">
+          <p className="text-neutral-500 text-sm font-normal leading-relaxed px-2">
             Parcels, packages, and people, moved fast by GoCab riders near you.
           </p>
         </div>
@@ -91,7 +91,7 @@ export default function Home() {
         <button
           type="button"
           onClick={() => navigate(destination)}
-          className="w-full h-[62px] bg-[#1be451] text-neutral-900 rounded-full font-bold text-base shadow-xl active:scale-[0.98] transition-transform"
+          className="w-full h-[58px] bg-black text-white rounded-full font-bold text-base shadow-xl active:scale-[0.98] transition-transform"
         >
           {user ? "Welcome back" : "Continue"}
         </button>
