@@ -95,7 +95,7 @@ export default function Home() {
         <div className="w-full mt-10">
           <SlideToContinue
             label="Continue"
-            successLabel={user ? "Welcome back!" : "Let's go!"}
+            successLabel="Let's go!"
             onComplete={() => navigate(destination)}
           />
         </div>

@@ -254,9 +254,8 @@ export default function BookingScreen({
       // Told apart from the other 409 (an active ride already exists) by
       // the backend's stable `code` field, not by matching message text —
       // that would silently break if the wording ever changed.
-      if (err instanceof ApiError && err.status === 409) {
-        const code = (err.body as Record<string, unknown> | null)?.code;
-        if (code !== "active_ride_exists") setEstimate(null);
+      if (err instanceof ApiError && err.status === 409 && err.code !== "active_ride_exists") {
+        setEstimate(null);
       }
       setError(err instanceof ApiError ? err.message : "Could not send your request.");
     } finally {

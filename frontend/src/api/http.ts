@@ -31,6 +31,13 @@ export class ApiError extends Error {
    * handle_unexpected_exception) — a Sentry event id a developer can look
    * up directly, or null if Sentry isn't configured yet. */
   errorId: string | null;
+  /** A stable machine-readable tag ("active_ride_exists", ...) a handful
+   * of endpoints attach alongside their message, for callers that need to
+   * branch on *which* error this is rather than just display `.message` —
+   * null on every response that doesn't set one. Prefer this over
+   * pattern-matching `.message`'s English text, which breaks silently the
+   * moment that wording changes. */
+  code: string | null;
 
   constructor(status: number, body: unknown) {
     // Backend error shapes aren't fully consistent — Ninja/auth endpoints
@@ -42,6 +49,7 @@ export class ApiError extends Error {
     // these rather than silently falling back to a generic message.
     let detail = GENERIC_ERROR_MESSAGE;
     let errorId: string | null = null;
+    let code: string | null = null;
     if (typeof body === "object" && body !== null) {
       const b = body as Record<string, unknown>;
       const found = b.detail ?? b.error ?? b.message;
@@ -52,11 +60,13 @@ export class ApiError extends Error {
         if (fromValidation) detail = fromValidation;
       }
       if (typeof b.error_id === "string") errorId = b.error_id;
+      if (typeof b.code === "string") code = b.code;
     }
     super(import.meta.env.DEV && errorId ? `${detail} (Ref: ${errorId})` : detail);
     this.status = status;
     this.body = body;
     this.errorId = errorId;
+    this.code = code;
   }
 }
 

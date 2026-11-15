@@ -106,17 +106,19 @@ export default function DriverHome() {
   // buttons) mid-trip every time. Reset on logout so a fresh login still
   // loads normally.
   const hasLoadedDashboardRef = useRef(false);
-  useEffect(() => {
-    if (!accessToken) {
-      hasLoadedDashboardRef.current = false;
-      return;
-    }
-    if (hasLoadedDashboardRef.current) return;
-    hasLoadedDashboardRef.current = true;
+
+  function loadDashboard() {
     setLoading(true);
     setLoadError(null);
     refreshAll()
       .catch((err) => {
+        if (err instanceof ApiError && err.status === 401) {
+          // Retrying with the same invalid/expired token would just 401
+          // again forever — sign out instead, same as RiderHome's
+          // equivalent check, so the driver lands back on login.
+          logout();
+          return;
+        }
         console.error("Failed to load driver dashboard", err);
         // Unknown whether this driver actually has an active ride — fall
         // through to the browse screen here could let them go online and
@@ -124,19 +126,18 @@ export default function DriverHome() {
         setLoadError("Couldn't load your dashboard. Please try again.");
       })
       .finally(() => setLoading(false));
+  }
+
+  useEffect(() => {
+    if (!accessToken) {
+      hasLoadedDashboardRef.current = false;
+      return;
+    }
+    if (hasLoadedDashboardRef.current) return;
+    hasLoadedDashboardRef.current = true;
+    loadDashboard();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accessToken]);
-
-  function retryDashboardLoad() {
-    setLoading(true);
-    setLoadError(null);
-    refreshAll()
-      .catch((err) => {
-        console.error("Failed to load driver dashboard", err);
-        setLoadError("Couldn't load your dashboard. Please try again.");
-      })
-      .finally(() => setLoading(false));
-  }
 
   // Poll for nearby rides while online and not on a trip.
   useEffect(() => {
@@ -502,7 +503,7 @@ export default function DriverHome() {
         <p className="text-red-400 text-sm">{loadError}</p>
         <button
           type="button"
-          onClick={retryDashboardLoad}
+          onClick={() => accessToken && loadDashboard()}
           className="px-6 py-2.5 rounded-full bg-[#1be451] text-neutral-900 font-bold text-sm"
         >
           Try again

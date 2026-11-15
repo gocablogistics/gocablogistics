@@ -120,6 +120,15 @@ export default function RiderHome() {
       .then((r) => applyRide(r))
       .catch((err) => {
         if (err instanceof ApiError && err.status === 404) return;
+        if (err instanceof ApiError && err.status === 401) {
+          // An invalid/expired access token — retrying with the same token
+          // would just 401 again forever. Rather than strand the rider on
+          // a dead-end retry screen, sign them out the same way AuthContext
+          // itself does on a genuine refresh failure, so they land back on
+          // login and can get a fresh session.
+          logout();
+          return;
+        }
         console.error("Failed to load active ride", err);
         // A 404 means "no active ride" — safe to fall through to the
         // booking screen. Anything else (network error, timeout, 500) is

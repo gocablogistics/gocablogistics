@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface SlideToContinueProps {
   label: string;
@@ -17,12 +17,25 @@ export default function SlideToContinue({ label, successLabel, onComplete }: Sli
   const [dragging, setDragging] = useState(false);
   const [succeeded, setSucceeded] = useState(false);
 
-  function handlePointerDown(e: React.PointerEvent) {
-    if (succeeded) return;
+  function measureMaxTranslate() {
     const track = trackRef.current;
     const knob = knobRef.current;
     if (!track || !knob) return;
     maxTranslateRef.current = track.offsetWidth - knob.offsetWidth - 12;
+  }
+
+  // Keyboard/screen-reader activation (handleKnobKeyDown) never fires
+  // handlePointerDown, so measure once up front too — otherwise
+  // maxTranslateRef.current stays 0 and the slide-in animation has
+  // nowhere to translate to.
+  useEffect(() => {
+    measureMaxTranslate();
+  }, []);
+
+  function handlePointerDown(e: React.PointerEvent) {
+    if (succeeded) return;
+    measureMaxTranslate();
+    if (!trackRef.current || !knobRef.current) return;
     draggingRef.current = true;
     startXRef.current = e.clientX;
     setDragging(true);
@@ -36,18 +49,38 @@ export default function SlideToContinue({ label, successLabel, onComplete }: Sli
     setTranslateX(clamped);
   }
 
+  function complete() {
+    if (succeeded) return;
+    setSucceeded(true);
+    setTranslateX(maxTranslateRef.current);
+    window.setTimeout(onComplete, 500);
+  }
+
   function finishDrag() {
     if (!draggingRef.current) return;
     draggingRef.current = false;
     setDragging(false);
 
-    if (translateX > maxTranslateRef.current * 0.65) {
-      setTranslateX(maxTranslateRef.current);
-      setSucceeded(true);
-      window.setTimeout(onComplete, 500);
+    // Only a real drag past 65% of the track completes it — a plain tap
+    // deliberately does nothing here (that's the point of a slide-to-
+    // confirm control: filtering out accidental taps), so keyboard/
+    // screen-reader activation (handleKnobKeyDown) is the only shortcut.
+    // The `> 0` guard matters on a layout where the knob is nearly as
+    // wide as the track (long label, narrow viewport): maxTranslateRef
+    // would be <= 0, translateX stays clamped to 0, and 0 is greater than
+    // a *negative* threshold — without this guard that falsely completes
+    // on pointer-up with no movement at all.
+    if (maxTranslateRef.current > 0 && translateX > maxTranslateRef.current * 0.65) {
+      complete();
     } else {
       setTranslateX(0);
     }
+  }
+
+  function handleKnobKeyDown(e: React.KeyboardEvent) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    complete();
   }
 
   const progress = maxTranslateRef.current > 0 ? translateX / maxTranslateRef.current : 0;
@@ -59,10 +92,14 @@ export default function SlideToContinue({ label, successLabel, onComplete }: Sli
     >
       <div
         ref={knobRef}
+        role="button"
+        tabIndex={0}
+        aria-label={label}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
+        onKeyDown={handleKnobKeyDown}
         className="h-full bg-black text-white px-7 rounded-full flex items-center justify-center font-semibold text-sm z-10 shadow-md cursor-grab active:cursor-grabbing touch-none"
         style={{
           transform: `translateX(${translateX}px)`,

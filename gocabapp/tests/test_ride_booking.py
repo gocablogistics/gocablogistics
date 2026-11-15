@@ -70,6 +70,11 @@ class RequestRideTests(TestCase):
                 **_auth_header(rider),
             )
         self.assertEqual(response.status_code, 409)
+        # The frontend tells this conflict apart from the other ride-booking
+        # 409 (the price-quote-expired one) by this code, not by matching
+        # the message text — lock it in so a future change can't silently
+        # drop it back to a plain HttpError.
+        self.assertEqual(response.json()["code"], "active_ride_exists")
 
     def test_cannot_book_with_an_unpaid_completed_ride_outstanding(self):
         rider = _make_rider("3")
@@ -158,3 +163,4 @@ class RequestRideTests(TestCase):
                 **_auth_header(rider),
             )
         self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["code"], "active_ride_exists")
