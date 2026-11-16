@@ -81,6 +81,16 @@ export default function DriverActiveRideScreen({
 }: DriverActiveRideScreenProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [sheetRef, sheetHeight] = useElementHeight<HTMLDivElement>();
+  // onDone now awaits a real refreshAll() round trip (four requests) -
+  // without this guard, double-tapping "Done" fired two overlapping
+  // calls, and the second one's error-clearing could wipe out an error
+  // the first call's catch had just set.
+  const [finishingUp, setFinishingUp] = useState(false);
+  function handleDone() {
+    if (finishingUp) return;
+    setFinishingUp(true);
+    Promise.resolve(onDone()).finally(() => setFinishingUp(false));
+  }
 
   // Where the driver is headed right now: the pickup first, then the drop-off.
   const navTarget =
@@ -288,7 +298,7 @@ export default function DriverActiveRideScreen({
           <div className="flex flex-col gap-3">
             <p className="text-[#1be451] font-semibold text-center">Paid</p>
             {accessToken && <RateRide rideId={ride.ride_id} accessToken={accessToken} raterLabel="passenger" />}
-            <button onClick={onDone} className="w-full py-4 rounded-full bg-[#1be451] text-neutral-900 font-bold text-lg">
+            <button onClick={handleDone} disabled={finishingUp} className="w-full py-4 rounded-full bg-[#1be451] text-neutral-900 font-bold text-lg disabled:opacity-50">
               Done
             </button>
           </div>
@@ -302,7 +312,7 @@ export default function DriverActiveRideScreen({
                   ? "Reported as unpaid. An admin reviewed it and blocked the passenger from booking again until they pay."
                   : "Reported as unpaid. An admin will review it shortly."}
               </p>
-              <button onClick={onDone} className="w-full py-4 rounded-full bg-[#1be451] text-neutral-900 font-bold text-lg">
+              <button onClick={handleDone} disabled={finishingUp} className="w-full py-4 rounded-full bg-[#1be451] text-neutral-900 font-bold text-lg disabled:opacity-50">
                 Done
               </button>
             </div>

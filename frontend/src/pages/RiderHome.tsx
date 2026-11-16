@@ -513,6 +513,15 @@ export default function RiderHome() {
           getActiveRide(accessToken!)
             .then((r) => withViewTransition(() => applyRide(r)))
             .catch((err) => {
+              // Same 404 carve-out as loadActiveRide — without it, this
+              // branch and the "Try again" button's loadActiveRide call
+              // disagreed about what a 404 means: this one showed a
+              // "couldn't load your trip" retry screen, but tapping retry
+              // called loadActiveRide, which treats a 404 as "no active
+              // ride" and silently falls through to BookingScreen with no
+              // explanation — a confusing screen swap right after the
+              // error this catch just showed.
+              if (err instanceof ApiError && err.status === 404) return;
               if (err instanceof ApiError && err.status === 401) {
                 logout();
                 return;
