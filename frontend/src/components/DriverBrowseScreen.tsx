@@ -16,6 +16,8 @@ interface DriverBrowseScreenProps {
   toggling: boolean;
   toggleError: string | null;
   onToggleOnline: () => void;
+  dashboardWarning: string | null;
+  onRetryDashboard: () => void;
   actingOn: number | null;
   actionError: string | null;
   onAccept: (rideId: number) => void;
@@ -32,6 +34,8 @@ export default function DriverBrowseScreen({
   toggling,
   toggleError,
   onToggleOnline,
+  dashboardWarning,
+  onRetryDashboard,
   actingOn,
   actionError,
   onAccept,
@@ -82,6 +86,14 @@ export default function DriverBrowseScreen({
           scrolling it — same bug confirmed on the rider's equivalent
           screen (ActiveRideScreen.tsx), cutting off its own bottom button. */}
       <div ref={sheetRef} className="relative mt-auto rounded-t-3xl bg-[#181c17] px-6 pt-6 pb-8 flex flex-col gap-4 text-slate-100 max-h-[80vh] min-h-0 overflow-y-auto">
+        {dashboardWarning && (
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-amber-500/10 border border-amber-500/30 px-3 py-2">
+            <p className="text-amber-400 text-xs">{dashboardWarning}</p>
+            <button onClick={onRetryDashboard} className="text-[#1be451] text-xs font-semibold shrink-0">
+              Retry
+            </button>
+          </div>
+        )}
         {summary && (
           <div className="rounded-2xl bg-white/5 border border-white/10 p-4 flex flex-col gap-1">
             <p className="text-white font-bold text-lg">₦{summary.todays_earnings.toLocaleString()} <span className="text-slate-400 text-xs font-normal">today</span></p>

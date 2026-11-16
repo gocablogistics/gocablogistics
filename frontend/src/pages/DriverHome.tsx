@@ -54,6 +54,13 @@ export default function DriverHome() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [toggling, setToggling] = useState(false);
   const [toggleError, setToggleError] = useState<string | null>(null);
+  // Set only when the non-critical availability/summary/payouts batch
+  // fails without blocking the rest of the dashboard (see refreshAll) -
+  // without this, that failure was silent, and specifically an
+  // availability failure means the "Go online" button just isn't there
+  // (DriverBrowseScreen only renders it when `availability` is set) with
+  // no indication why or how to retry.
+  const [dashboardWarning, setDashboardWarning] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actingOn, setActingOn] = useState<number | null>(null);
   const [cashCodeInput, setCashCodeInput] = useState("");
@@ -71,6 +78,7 @@ export default function DriverHome() {
   chatOpenRef.current = chatOpen;
 
   useAutoDismiss(toggleError, () => setToggleError(null));
+  useAutoDismiss(dashboardWarning, () => setDashboardWarning(null));
   useAutoDismiss(actionError, () => setActionError(null));
   useAutoDismiss(chatError, () => setChatError(null));
   useAutoDismiss(cashError, () => setCashError(null));
@@ -91,6 +99,7 @@ export default function DriverHome() {
       setAvailabilityState(avail);
       setSummary(summ);
       setPayouts(payoutList);
+      setDashboardWarning(null);
     } catch (err) {
       // None of these three bear on whether the driver has an active ride
       // (the actual safety concern the try/catch below exists for) - a
@@ -98,11 +107,15 @@ export default function DriverHome() {
       // behind loadDashboard's retry screen even for a driver who just
       // wants to go online. DriverBrowseScreen already renders around a
       // null availability/summary (see its `{summary && ...}` guards), so
-      // it's safe to just log this and keep going rather than treat it
-      // the same as not knowing about an active ride. A 401 here still
-      // surfaces normally: getDriverActiveRide below hits the same
-      // expired token and its own error isn't swallowed.
+      // this doesn't need to block the rest of the dashboard the way an
+      // active-ride-check failure does - but staying completely silent
+      // left the driver with no clue why e.g. the "Go online" button just
+      // isn't there, so it's surfaced as a small non-blocking warning
+      // instead. A 401 here still surfaces normally: getDriverActiveRide
+      // below hits the same expired token and its own error isn't
+      // swallowed.
       console.error("Failed to load driver availability/summary/payouts", err);
+      setDashboardWarning("Couldn't load your status/earnings. Pull to refresh or try again shortly.");
     }
     try {
       const ride = await getDriverActiveRide(accessToken);
@@ -557,12 +570,17 @@ export default function DriverHome() {
         onSendMessage={handleSendMessage}
         chatError={chatError}
         onDone={async () => {
-          setMessages([]);
-          setUnreadCount(0);
-          setChatOpen(false);
           setActionError(null);
           try {
             await refreshAll();
+            // Only clear the chat once refreshAll() actually confirms this
+            // ride is done and gone (activeRide cleared) - clearing it
+            // upfront used to force-close the chat panel and wipe its
+            // unread badge even when refreshAll() then failed and left the
+            // driver on this exact same ride/chat.
+            setMessages([]);
+            setUnreadCount(0);
+            setChatOpen(false);
           } catch (err) {
             if (err instanceof ApiError && err.status === 401) {
               // Same as loadDashboard()'s 401 branch — retrying with the
@@ -595,6 +613,14 @@ export default function DriverHome() {
       toggling={toggling}
       toggleError={toggleError}
       onToggleOnline={handleToggleOnline}
+      dashboardWarning={dashboardWarning}
+      onRetryDashboard={() => {
+        // Swallow here, not propagate - a failure on this manual retry
+        // (including the active-ride check this time) just leaves
+        // dashboardWarning set / activeRide unchanged rather than
+        // throwing an unhandled rejection from a bare onClick.
+        refreshAll().catch((err) => console.error("Dashboard retry failed", err));
+      }}
       actingOn={actingOn}
       actionError={actionError}
       onAccept={handleAccept}
