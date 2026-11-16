@@ -82,14 +82,28 @@ export default function DriverHome() {
 
   async function refreshAll() {
     if (!accessToken) return;
-    const [avail, summ, payoutList] = await Promise.all([
-      getAvailability(accessToken),
-      getDriverSummary(accessToken),
-      getDriverPayouts(accessToken),
-    ]);
-    setAvailabilityState(avail);
-    setSummary(summ);
-    setPayouts(payoutList);
+    try {
+      const [avail, summ, payoutList] = await Promise.all([
+        getAvailability(accessToken),
+        getDriverSummary(accessToken),
+        getDriverPayouts(accessToken),
+      ]);
+      setAvailabilityState(avail);
+      setSummary(summ);
+      setPayouts(payoutList);
+    } catch (err) {
+      // None of these three bear on whether the driver has an active ride
+      // (the actual safety concern the try/catch below exists for) - a
+      // transient failure here used to hard-block the whole dashboard
+      // behind loadDashboard's retry screen even for a driver who just
+      // wants to go online. DriverBrowseScreen already renders around a
+      // null availability/summary (see its `{summary && ...}` guards), so
+      // it's safe to just log this and keep going rather than treat it
+      // the same as not knowing about an active ride. A 401 here still
+      // surfaces normally: getDriverActiveRide below hits the same
+      // expired token and its own error isn't swallowed.
+      console.error("Failed to load driver availability/summary/payouts", err);
+    }
     try {
       const ride = await getDriverActiveRide(accessToken);
       withViewTransition(() => setActiveRide(ride));

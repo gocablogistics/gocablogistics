@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { openExternal } from "../lib/openExternal";
 import type { DriverActiveRideOut, RideMessageOut } from "../api/rides";
 import NotificationBell from "./NotificationBell";
@@ -84,12 +84,23 @@ export default function DriverActiveRideScreen({
   // onDone now awaits a real refreshAll() round trip (four requests) -
   // without this guard, double-tapping "Done" fired two overlapping
   // calls, and the second one's error-clearing could wipe out an error
-  // the first call's catch had just set.
+  // the first call's catch had just set. The check itself has to read a
+  // ref, not the `finishingUp` state: two click events handled within the
+  // same tick (e.g. a webview delivering both a touch-derived and a
+  // mouse-emulated click for one tap) would both still see the pre-
+  // update state value, since a setState call doesn't update what a
+  // same-tick closure reads back. finishingUp state still drives the
+  // disabled prop for the render.
+  const finishingUpRef = useRef(false);
   const [finishingUp, setFinishingUp] = useState(false);
   function handleDone() {
-    if (finishingUp) return;
+    if (finishingUpRef.current) return;
+    finishingUpRef.current = true;
     setFinishingUp(true);
-    Promise.resolve(onDone()).finally(() => setFinishingUp(false));
+    Promise.resolve(onDone()).finally(() => {
+      finishingUpRef.current = false;
+      setFinishingUp(false);
+    });
   }
 
   // Where the driver is headed right now: the pickup first, then the drop-off.

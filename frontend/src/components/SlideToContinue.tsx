@@ -105,6 +105,20 @@ export default function SlideToContinue({ label, successLabel, onComplete }: Sli
     complete();
   }
 
+  // A screen reader's own activation gesture (VoiceOver/TalkBack
+  // double-tap) fires a native `click` on the focused element, not a
+  // pointerdown/move/up drag sequence and not a physical keydown — without
+  // this, a touch screen-reader user could never get past this control at
+  // all (the plain <button> this replaced responded to any click; this
+  // drag control didn't). `detail === 0` is the standard way to tell a
+  // real pointer-derived click (detail >= 1) apart from one synthesized by
+  // assistive tech or a `.click()` call, so a plain tap still doesn't
+  // complete the slide — only AT activation does.
+  function handleKnobClick(e: React.MouseEvent) {
+    if (e.detail !== 0) return;
+    complete();
+  }
+
   const progress = maxTranslateRef.current > 0 ? translateX / maxTranslateRef.current : 0;
 
   return (
@@ -122,6 +136,7 @@ export default function SlideToContinue({ label, successLabel, onComplete }: Sli
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
         onKeyDown={handleKnobKeyDown}
+        onClick={handleKnobClick}
         className="h-full bg-black text-white px-7 rounded-full flex items-center justify-center font-semibold text-sm z-10 shadow-md cursor-grab active:cursor-grabbing touch-none"
         style={{
           transform: `translateX(${translateX}px)`,
