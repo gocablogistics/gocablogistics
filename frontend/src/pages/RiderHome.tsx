@@ -509,8 +509,22 @@ export default function RiderHome() {
         onBooked={() => {
           setLoadingRide(true);
           setCashCode(null);
+          setRideCheckError(null);
           getActiveRide(accessToken!)
             .then((r) => withViewTransition(() => applyRide(r)))
+            .catch((err) => {
+              if (err instanceof ApiError && err.status === 401) {
+                logout();
+                return;
+              }
+              // The booking itself already succeeded — if we can't confirm
+              // the resulting ride, don't silently fall back to
+              // BookingScreen (the rider could submit a duplicate request
+              // the ActiveRideConflict guard won't catch until it's too
+              // late); show the same retry prompt the initial check uses.
+              console.error("Failed to load active ride after booking", err);
+              setRideCheckError("Your trip was booked, but we couldn't load it. Please try again.");
+            })
             .finally(() => setLoadingRide(false));
         }}
         onLogout={logout}

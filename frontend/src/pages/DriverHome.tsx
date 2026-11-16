@@ -542,11 +542,20 @@ export default function DriverHome() {
         sendingMessage={sendingMessage}
         onSendMessage={handleSendMessage}
         chatError={chatError}
-        onDone={() => {
+        onDone={async () => {
           setMessages([]);
           setUnreadCount(0);
           setChatOpen(false);
-          refreshAll();
+          setActionError(null);
+          try {
+            await refreshAll();
+          } catch (err) {
+            // Without this, a transient failure here left the driver stuck
+            // staring at the same paid-out completed ride forever — nothing
+            // else clears activeRide, and there was no error or retry
+            // affordance shown.
+            setActionError(err instanceof ApiError ? err.message : "Couldn't refresh your dashboard. Please try again.");
+          }
         }}
         onLogout={logout}
       />

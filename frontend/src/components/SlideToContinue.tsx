@@ -27,9 +27,13 @@ export default function SlideToContinue({ label, successLabel, onComplete }: Sli
   // Keyboard/screen-reader activation (handleKnobKeyDown) never fires
   // handlePointerDown, so measure once up front too — otherwise
   // maxTranslateRef.current stays 0 and the slide-in animation has
-  // nowhere to translate to.
+  // nowhere to translate to. Also re-measure on resize/rotation: without
+  // it, activating via keyboard after a viewport change animates to a
+  // stale pre-resize track width instead of the control's current bounds.
   useEffect(() => {
     measureMaxTranslate();
+    window.addEventListener("resize", measureMaxTranslate);
+    return () => window.removeEventListener("resize", measureMaxTranslate);
   }, []);
 
   function handlePointerDown(e: React.PointerEvent) {

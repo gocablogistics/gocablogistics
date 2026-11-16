@@ -32,9 +32,15 @@ export default function Home() {
   // first.
   if (loading || user) return <Loader />;
 
+  // overflow-y-auto, not hidden: content is sized to fit exactly on a
+  // normal phone viewport (no scrollbar appears there), but on a shorter
+  // one — landscape, a larger accessibility font inflating the headline,
+  // a shrinking mobile browser chrome bar — this lets the page scroll to
+  // reach SlideToContinue instead of clipping the only way past this
+  // screen with no way to recover it.
   return (
     <div
-      className="relative w-full max-w-[480px] mx-auto overflow-hidden bg-[#20241f] flex flex-col text-slate-100"
+      className="relative w-full max-w-[480px] mx-auto overflow-y-auto overflow-x-hidden bg-[#20241f] flex flex-col text-slate-100"
       style={{ height: "calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom))" }}
     >
       <div className="relative bg-[#8c978f] pt-10 pb-16 px-6 flex flex-col items-center flex-[1.3] min-h-0 justify-between">
