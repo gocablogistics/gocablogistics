@@ -10,8 +10,10 @@ export default function SlideToContinue({ label, successLabel, onComplete }: Sli
   const trackRef = useRef<HTMLDivElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
+  const activePointerIdRef = useRef<number | null>(null);
   const startXRef = useRef(0);
   const maxTranslateRef = useRef(0);
+  const completeTimeoutRef = useRef<number | null>(null);
 
   const [translateX, setTranslateX] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -33,21 +35,36 @@ export default function SlideToContinue({ label, successLabel, onComplete }: Sli
   useEffect(() => {
     measureMaxTranslate();
     window.addEventListener("resize", measureMaxTranslate);
-    return () => window.removeEventListener("resize", measureMaxTranslate);
+    return () => {
+      window.removeEventListener("resize", measureMaxTranslate);
+      // Without this, a slide that completes right as this component
+      // unmounts (e.g. Home's own effect navigates away first because
+      // auth state resolved mid-animation) still fires the stale
+      // onComplete 500ms later — on Home.tsx that's a bare `navigate()`
+      // with no `replace`, so it could yank an already-redirected user
+      // back to wherever this slide was pointed at.
+      if (completeTimeoutRef.current !== null) window.clearTimeout(completeTimeoutRef.current);
+    };
   }, []);
 
   function handlePointerDown(e: React.PointerEvent) {
     if (succeeded) return;
+    // Ignore a second finger/pointer landing on the knob mid-drag — letting
+    // it through overwrites startXRef and corrupts the first pointer's drag
+    // math, and the second pointer's up/cancel then clears draggingRef out
+    // from under the still-active first one.
+    if (draggingRef.current) return;
     measureMaxTranslate();
     if (!trackRef.current || !knobRef.current) return;
     draggingRef.current = true;
+    activePointerIdRef.current = e.pointerId;
     startXRef.current = e.clientX;
     setDragging(true);
     (e.target as Element).setPointerCapture(e.pointerId);
   }
 
   function handlePointerMove(e: React.PointerEvent) {
-    if (!draggingRef.current) return;
+    if (!draggingRef.current || e.pointerId !== activePointerIdRef.current) return;
     const walk = e.clientX - startXRef.current;
     const clamped = Math.max(0, Math.min(walk, maxTranslateRef.current));
     setTranslateX(clamped);
@@ -57,12 +74,13 @@ export default function SlideToContinue({ label, successLabel, onComplete }: Sli
     if (succeeded) return;
     setSucceeded(true);
     setTranslateX(maxTranslateRef.current);
-    window.setTimeout(onComplete, 500);
+    completeTimeoutRef.current = window.setTimeout(onComplete, 500);
   }
 
-  function finishDrag() {
-    if (!draggingRef.current) return;
+  function finishDrag(e: React.PointerEvent) {
+    if (!draggingRef.current || e.pointerId !== activePointerIdRef.current) return;
     draggingRef.current = false;
+    activePointerIdRef.current = null;
     setDragging(false);
 
     // Only a real drag past 65% of the track completes it — a plain tap

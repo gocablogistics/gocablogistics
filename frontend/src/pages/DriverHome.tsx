@@ -550,6 +550,14 @@ export default function DriverHome() {
           try {
             await refreshAll();
           } catch (err) {
+            if (err instanceof ApiError && err.status === 401) {
+              // Same as loadDashboard()'s 401 branch — retrying with the
+              // same expired token here would just 401 again forever, and
+              // actionError auto-dismisses, so without this the driver
+              // could keep tapping "Done" indefinitely with no way out.
+              logout();
+              return;
+            }
             // Without this, a transient failure here left the driver stuck
             // staring at the same paid-out completed ride forever — nothing
             // else clears activeRide, and there was no error or retry
