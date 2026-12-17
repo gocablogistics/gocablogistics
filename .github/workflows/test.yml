@@ -132,9 +132,21 @@ jobs:
           '
 
       - name: Verify it is actually up
+        # A single curl after a flat `sleep 3` raced daphne's cold start
+        # after `systemctl restart` (Django import + channels + Firebase init
+        # can take longer than 3s) and reported a false 502 on the
+        # 2026-12-17 deploy even though the app came up a few seconds later.
+        # Poll for up to ~60s instead of checking exactly once.
         run: |
-          sleep 3
-          status=$(curl -s -o /dev/null -w "%{http_code}" https://api.gocablogistics.com/privacy)
+          status=""
+          for i in $(seq 1 30); do
+            sleep 2
+            status=$(curl -s -o /dev/null -w "%{http_code}" https://api.gocablogistics.com/privacy)
+            echo "Health check attempt $i: $status"
+            if [ "$status" = "200" ]; then
+              break
+            fi
+          done
           echo "Post-deploy health check: $status"
           if [ "$status" != "200" ]; then
             echo "Deploy finished but the server isn't responding healthily — check it by hand."
