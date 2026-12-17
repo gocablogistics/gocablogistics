@@ -44,8 +44,10 @@ if SENTRY_DSN and not _running_tests:
 
 INSTALLED_APPS = [
     "daphne",
-    "django.contrib.admin",
+    # jazzmin must come BEFORE django.contrib.admin so its admin templates
+    # override Django's — otherwise the admin renders as stock Django.
     "jazzmin",
+    "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",

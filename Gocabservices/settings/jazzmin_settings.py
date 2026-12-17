@@ -70,10 +70,11 @@ JAZZMIN_SETTINGS = {
 
 JAZZMIN_UI_TWEAKS = {
     "theme": "default",
-    "default_theme_mode": "auto",
-    "primary": "teal",
-    "sidebar": "bg-body-secondary",
-    "sidebar_theme": "dark",
+    # AdminLTE 3 / Bootstrap 4 classes — the only values jazzmin 3.0.1
+    # understands. "bg-body-secondary", "primary" and "sidebar_theme" are
+    # not jazzmin tweak keys (silently ignored), so the sidebar fell back
+    # to an unstyled class.
+    "sidebar": "sidebar-dark-primary",
     "navbar_fixed": True,
     "actions_sticky_top": True,
 }
