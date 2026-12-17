@@ -27,6 +27,7 @@ phonenumbers = "*"
 firebase-admin = "*"
 django-jazzmin = "*"
 sentry-sdk = {extras = ["django"], version = "<3,>=2"}
+typing-extensions = "*"
 
 [dev-packages]
 
