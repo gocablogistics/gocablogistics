@@ -45,6 +45,7 @@ if SENTRY_DSN and not _running_tests:
 INSTALLED_APPS = [
     "daphne",
     "django.contrib.admin",
+    "jazzmin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -389,3 +390,7 @@ if RESEND_API_KEY and RESEND_DOMAIN_VERIFIED:
 else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
     DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "GoCab <no-reply@gocablogistics.com>")
+
+from .jazzmin_settings import *
+
+

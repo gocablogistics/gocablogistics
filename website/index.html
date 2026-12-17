@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoCab Logistics - Bike Dispatch, On Demand</title>
+<meta name="description" content="GoCab connects people who need a small package moved with independent bike couriers across Benin.">
+<link rel="icon" type="image/png" href="images/gocab-logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --bg: #faf9f3;
+    --bg-tint: #eaf7ec;
+    --bg-tint-deep: #dcf2e0;
+    --card: #ffffff;
+    --border: rgba(20,24,15,0.08);
+    --text: #15180f;
+    --text-dim: #5b6155;
+    --accent: #1be451;
+    --accent-ink: #0d1a0f;
+    --footer-bg: #14170f;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Inter', -apple-system, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+  mark { background: var(--accent); color: var(--accent-ink); padding: 0 6px; border-radius: 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+  /* Placeholder helpers - remove once real content/images are dropped in */
+  .ph-img {
+    width: 100%; aspect-ratio: 4/3; border-radius: 16px;
+    background: repeating-linear-gradient(45deg, #f0efe8, #f0efe8 10px, #e8e7de 10px, #e8e7de 20px);
+    display: flex; align-items: center; justify-content: center;
+    color: #9a9890; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    border: 1px dashed #cfcdc2;
+  }
+  .ph-text { color: #b8b6ac; font-style: italic; }
+
+  nav { padding: 20px 0; }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; }
+  .brand img { width: 30px; height: 30px; }
+  .brand small { display: block; font-size: 9px; letter-spacing: 0.15em; color: var(--text-dim); font-weight: 700; }
+  .nav-links { display: flex; gap: 30px; font-size: 14px; font-weight: 600; color: var(--text-dim); }
+  .nav-links a:hover { color: var(--text); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border-radius: 999px; font-weight: 700; font-size: 14.5px; transition: transform 0.15s ease, opacity 0.15s ease; }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-dark { background: var(--text); color: #fff; }
+  .btn-dark:hover { opacity: 0.88; }
+  .btn-sm { padding: 9px 18px; font-size: 13.5px; }
+  @media (max-width: 760px) { .nav-links { display: none; } }
+
+  .see-more { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; }
+  .see-more:hover { text-decoration: underline; }
+
+  /* ---- Hero ---- */
+  .hero { padding: 24px 0 56px; }
+  .hero-card { background: var(--bg-tint); border-radius: 36px; padding: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; position: relative; overflow: hidden; }
+  @media (max-width: 860px) { .hero-card { grid-template-columns: 1fr; padding: 36px 24px; text-align: center; } }
+  h1 { font-size: 46px; font-weight: 800; line-height: 1.12; margin: 0 0 18px; letter-spacing: -0.02em; }
+  @media (max-width: 500px) { h1 { font-size: 32px; } }
+  .lead { font-size: 16.5px; color: var(--text-dim); margin: 0 0 28px; max-width: 420px; }
+  @media (max-width: 860px) { .lead { margin-left: auto; margin-right: auto; } }
+  .hero-stats { display: flex; gap: 36px; margin-top: 36px; }
+  @media (max-width: 860px) { .hero-stats { justify-content: center; } }
+  .hero-stats div span { display: block; font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; margin-bottom: 4px; }
+  .hero-stats div strong { font-size: 24px; font-weight: 800; }
+  .hero-photo { position: relative; }
+  .hero-photo .card-bg { background: var(--card); border-radius: 28px; padding: 24px; box-shadow: 0 20px 50px rgba(20,24,15,0.08); }
+  .hero-photo img { animation: float 5s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  .badge-float { position: absolute; bottom: -16px; left: -16px; background: var(--text); color: #fff; border-radius: 16px; padding: 12px 18px; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; box-shadow: 0 12px 30px rgba(20,24,15,0.2); }
+  @media (max-width: 860px) { .badge-float { position: static; margin: 16px auto 0; width: fit-content; } }
+  .badge-float i { color: var(--accent); }
+
+  section { padding: 72px 0; }
+  .section-head { text-align: center; max-width: 560px; margin: 0 auto 48px; }
+  .section-head h2 { font-size: 32px; font-weight: 800; margin: 0 0 14px; letter-spacing: -0.01em; }
+  .section-head p { color: var(--text-dim); font-size: 16px; margin: 0; }
+  .section-head-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; gap: 20px; flex-wrap: wrap; }
+  .eyebrow-badge { display: inline-block; background: var(--bg-tint); color: var(--text); font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 14px; border-radius: 999px; margin-bottom: 14px; }
+
+  /* ---- Feature grid ---- */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 860px) { .features { grid-template-columns: 1fr; } }
+  .feature { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 28px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+  .feature:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(20,24,15,0.06); }
+  .feature .icon { width: 44px; height: 44px; border-radius: 12px; background: var(--bg-tint); color: var(--accent-ink); display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 18px; }
+  .feature .photo-slot { width: 100%; aspect-ratio: 4/3; border-radius: 16px; background: var(--bg-tint); overflow: hidden; margin-bottom: 18px; }
+  .feature .photo-slot img { width: 100%; height: 100%; object-fit: cover; }
+  .feature h3 { font-size: 17px; font-weight: 700; margin: 0 0 8px; }
+  .feature p { font-size: 14.5px; color: var(--text-dim); margin: 0; line-height: 1.6; }
+
+  /* ---- Mission / editorial ---- */
+  .mission { text-align: center; }
+  .mission h2 { font-size: 34px; font-weight: 800; max-width: 760px; margin: 0 auto 18px; line-height: 1.3; }
+  .mission .avatars { display: inline-flex; margin-left: 10px; vertical-align: middle; }
+  .mission .avatars span { width: 30px; height: 30px; border-radius: 50%; background: var(--bg-tint-deep); border: 2px solid var(--bg); margin-left: -10px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-dim); }
+  .mission p { color: var(--text-dim); max-width: 480px; margin: 0 auto 40px; font-size: 15.5px; }
+  .mission-art { position: relative; max-width: 560px; margin: 0 auto; }
+  .mission-art::before {
+    content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+    width: 86%; height: 86%; border-radius: 50%; background: var(--bg-tint-deep); z-index: 0;
+  }
+  .mission-art img { position: relative; z-index: 1; margin: 0 auto; width: 72%; animation: float 5s ease-in-out infinite; }
+
+  /* ---- How it works ---- */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  @media (max-width: 860px) {
+    .steps { grid-template-columns: 1fr; }
+    .step { text-align: center; }
+    .step .num { margin-left: auto; margin-right: auto; }
+  }
+  .step .num { width: 40px; height: 40px; border-radius: 50%; background: var(--text); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; margin-bottom: 16px; }
+  .step h3 { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
+  .step p { color: var(--text-dim); font-size: 14.5px; margin: 0; line-height: 1.6; }
+
+  /* ---- Our Service cards ---- */
+  .services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 860px) { .services { grid-template-columns: 1fr; } }
+  .service-card { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 18px; }
+  .service-card h3 { font-size: 18px; font-weight: 700; margin: 16px 0 6px; }
+  .service-card p { font-size: 14px; color: var(--text-dim); margin: 0 0 16px; line-height: 1.6; }
+  .service-icon-tile { width: 100%; aspect-ratio: 4/3; border-radius: 16px; background: var(--bg-tint); display: flex; align-items: center; justify-content: center; }
+  .service-icon-tile i { font-size: 46px; color: var(--accent-ink); opacity: 0.85; }
+  .services.two-col { grid-template-columns: repeat(2, 1fr); max-width: 760px; margin: 0 auto; }
+  @media (max-width: 760px) { .services.two-col { grid-template-columns: 1fr; } }
+  .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { background: var(--bg-tint); color: var(--text); font-size: 12.5px; font-weight: 700; padding: 6px 13px; border-radius: 999px; }
+
+  /* ---- Two-sided ---- */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+  .split-card { border-radius: 28px; padding: 40px; }
+  .split-card.light { background: var(--bg-tint); }
+  .split-card.dark { background: var(--text); color: #fff; }
+  .split-card h3 { font-size: 23px; font-weight: 800; margin: 0 0 8px; }
+  .split-card p.tag { color: var(--accent); font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 16px; }
+  .split-card ul { list-style: none; margin: 0 0 26px; padding: 0; display: flex; flex-direction: column; gap: 13px; }
+  .split-card.light li { color: var(--text-dim); }
+  .split-card.dark li { color: rgba(255,255,255,0.7); }
+  .split-card li { display: flex; gap: 10px; font-size: 14.5px; align-items: flex-start; }
+  .split-card li i { color: var(--accent); font-size: 13px; margin-top: 3px; flex-shrink: 0; }
+
+  /* ---- Safety ---- */
+  .safety-card { background: var(--card); border: 1px solid var(--border); border-radius: 32px; padding: 48px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 32px; align-items: center; }
+  @media (max-width: 760px) { .safety-card { grid-template-columns: 1fr; text-align: center; } }
+  .safety-card h3 { font-size: 24px; font-weight: 800; margin: 0 0 14px; line-height: 1.3; }
+  .safety-card p { color: var(--text-dim); font-size: 15px; margin: 0 0 22px; line-height: 1.6; }
+  .safety-visual { position: relative; display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .safety-wheel {
+    width: 120px; height: 120px; border-radius: 50%; border: 1.5px dashed var(--border);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; position: relative;
+  }
+  .safety-wheel .center { width: 44px; height: 44px; border-radius: 50%; background: var(--bg-tint); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; }
+  .safety-wheel span.label { position: absolute; font-size: 9px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; }
+  .safety-wheel span.l1 { top: -8px; }
+  .safety-wheel span.l2 { bottom: 14px; left: -2px; }
+  .safety-wheel span.l3 { bottom: 14px; right: -6px; }
+  .safety-visual .ph-img { aspect-ratio: 1; width: 140px; border-radius: 50%; }
+
+  /* ---- Social impact ---- */
+  .impact { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 860px) { .impact { grid-template-columns: 1fr; } }
+  .impact-card .ph-img { position: relative; aspect-ratio: 4/3; }
+  .impact-stat { position: absolute; bottom: 12px; left: 12px; background: rgba(13,26,15,0.75); color: #fff; border-radius: 10px; padding: 8px 12px; font-size: 12px; }
+  .impact-stat strong { display: block; font-size: 18px; font-weight: 800; }
+  .impact-card { position: relative; }
+  .impact-card h3 { font-size: 17px; font-weight: 700; margin: 16px 0 6px; }
+  .impact-card p { font-size: 14px; color: var(--text-dim); margin: 0 0 10px; line-height: 1.6; }
+
+  /* ---- News ---- */
+  .news-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 860px) { .news-grid { grid-template-columns: 1fr; } }
+  .news-feature { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 16px; max-width: 480px; margin: 0 auto; }
+  .news-feature .ph-img { aspect-ratio: 16/11; }
+  .news-feature-body { padding: 16px 6px 4px; }
+  .news-list { display: flex; flex-direction: column; gap: 14px; }
+  .news-item { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; display: flex; gap: 14px; align-items: center; }
+  .news-item .ph-img { width: 84px; height: 64px; flex-shrink: 0; aspect-ratio: auto; border-radius: 12px; font-size: 9px; }
+  .news-tag { display: inline-block; background: var(--bg-tint); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 999px; margin-bottom: 8px; }
+  .news-date { font-size: 12px; color: var(--text-dim); float: right; }
+  .news-item p, .news-feature-body p { font-size: 14px; font-weight: 600; margin: 4px 0 0; line-height: 1.5; }
+
+  /* ---- CTA banner ---- */
+  .cta-banner { background: var(--accent); border-radius: 32px; text-align: center; padding: 64px 40px; }
+  .cta-banner-text { max-width: 440px; margin: 0 auto; }
+  .cta-banner h2 { font-size: 30px; font-weight: 800; margin: 0 0 10px; color: var(--accent-ink); }
+  .cta-banner p { margin: 0 0 24px; color: rgba(13,26,15,0.75); font-size: 15px; }
+
+  /* ---- FAQ ---- */
+  .faq { max-width: 740px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  .faq-item { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px 26px; }
+  .faq-item h3 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+  .faq-item p { font-size: 14.5px; color: var(--text-dim); margin: 0; line-height: 1.6; }
+
+  /* ---- Download ---- */
+  .download { background: var(--bg-tint); border-radius: 32px; padding: 56px 40px; text-align: center; }
+  .download h2 { font-size: 30px; font-weight: 800; margin: 0 0 12px; }
+  .download p { color: var(--text-dim); margin: 0 0 28px; }
+  .download-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .store-btn { display: flex; align-items: center; gap: 10px; background: var(--text); color: #fff; border-radius: 14px; padding: 11px 20px; font-weight: 700; min-width: 180px; transition: transform 0.15s ease, opacity 0.15s ease; }
+  a.store-btn:hover { opacity: 0.88; }
+  a.store-btn:active { transform: scale(0.97); }
+  .store-btn.soon { background: transparent; color: var(--text-dim); border: 1.5px solid var(--border); cursor: default; }
+  .store-btn i { font-size: 22px; }
+  .store-btn .labels { text-align: left; line-height: 1.2; }
+  .store-btn .labels small { display: block; font-size: 10px; font-weight: 600; opacity: 0.75; }
+  .store-btn .labels strong { font-size: 15px; }
+
+  /* ---- Footer ---- */
+  footer { background: var(--footer-bg); color: rgba(255,255,255,0.65); padding: 64px 0 28px; margin-top: 40px; }
+  .footer-top { display: grid; grid-template-columns: 1.3fr repeat(4, 1fr); gap: 24px; margin-bottom: 48px; }
+  @media (max-width: 960px) { .footer-top { grid-template-columns: 1fr 1fr 1fr; } }
+  @media (max-width: 600px) { .footer-top { grid-template-columns: 1fr 1fr; } }
+  .footer-top .brand { color: #fff; margin-bottom: 14px; }
+  .footer-top > div:first-child p { font-size: 14px; max-width: 260px; line-height: 1.6; margin: 0 0 18px; }
+  .social-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .social-row a { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; font-size: 14px; transition: background 0.15s ease, color 0.15s ease; }
+  .social-row a:hover { background: var(--accent); color: var(--accent-ink); }
+  .footer-col h4 { color: #fff; font-size: 13px; font-weight: 700; margin: 0 0 16px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .footer-col div { display: flex; flex-direction: column; gap: 11px; font-size: 14px; }
+  .footer-col a:hover { color: #fff; }
+  .footer-email { display: inline-flex; align-items: center; gap: 8px; word-break: break-word; }
+  .footer-email i { color: var(--accent); font-size: 13px; }
+  .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 24px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">
+      <img src="images/gocab-logo.png" alt="GoCab logo">
+      <div>GoCab<small>LOGISTICS</small></div>
+    </div>
+    <div class="nav-links">
+      <a href="#services">Services</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#drive">Drive with us</a>
+      <a href="https://api.gocablogistics.com/support">Support</a>
+    </div>
+    <a href="#download" class="btn btn-primary">Download the app</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-card">
+      <div>
+        <h1>Send a package,<br><mark>in minutes.</mark></h1>
+        <p class="lead">See your fare before you book, track your courier live, and know exactly when it arrives. No haggling, no guessing.</p>
+        <a href="#download" class="btn btn-primary">Download GoCab - it's free</a>
+        <div class="hero-stats">
+          <div><span>City</span><strong>Benin</strong></div>
+          <div><span>Max weight</span><strong>15kg</strong></div>
+          <div><span>Tracking</span><strong>Live GPS</strong></div>
+        </div>
+      </div>
+      <div class="hero-photo">
+        <div class="card-bg">
+          <img src="images/bike-rider.png" alt="GoCab courier illustration">
+        </div>
+        <div class="badge-float"><i class="fa-solid fa-circle-check"></i>Now live in Benin</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="how-it-works">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow-badge">Process</span>
+      <h2>How it works</h2>
+      <p>Three steps from "I need this delivered" to done.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h3>Book your delivery</h3>
+        <p>Tell us what's being sent, where it's going, and see your fare before you confirm.</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3>A courier is matched</h3>
+        <p>A nearby GoCab courier accepts and heads to pickup - track them live the whole way.</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3>Delivered, confirmed</h3>
+        <p>Your package arrives, payment is settled, and you can rate the trip.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="drive">
+  <div class="wrap">
+    <div class="split">
+      <div class="split-card light">
+        <p class="tag">For senders</p>
+        <h3>Send it with GoCab</h3>
+        <ul>
+          <li><i class="fa-solid fa-angle-right"></i>Upfront fares, no negotiating</li>
+          <li><i class="fa-solid fa-angle-right"></i>Live tracking from pickup to drop-off</li>
+          <li><i class="fa-solid fa-angle-right"></i>Direct in-app chat with your courier</li>
+          <li><i class="fa-solid fa-angle-right"></i>Pay by card or cash</li>
+          <li><i class="fa-solid fa-angle-right"></i>Rate every delivery</li>
+        </ul>
+        <a href="#download" class="btn btn-dark">Get the app</a>
+      </div>
+      <div class="split-card dark">
+        <p class="tag">For couriers</p>
+        <h3>Drive with GoCab</h3>
+        <ul>
+          <li><i class="fa-solid fa-angle-right"></i>Go online and receive nearby requests</li>
+          <li><i class="fa-solid fa-angle-right"></i>See the fare before you accept</li>
+          <li><i class="fa-solid fa-angle-right"></i>Get paid after every trip</li>
+          <li><i class="fa-solid fa-angle-right"></i>Instant cash-out available</li>
+          <li><i class="fa-solid fa-angle-right"></i>Build your rating, grow your account</li>
+        </ul>
+        <a href="#download" class="btn btn-primary">Start earning</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow-badge">GoCab app</span>
+      <h2>Why <mark>GoCab</mark></h2>
+      <p>What's actually different from flagging down a dispatch rider on the street.</p>
+    </div>
+    <div class="features">
+      <div class="feature">
+        <div class="photo-slot"><img src="images/fares.webp" alt=""></div>
+        <h3>Upfront, fixed fares</h3>
+        <p>See the exact price before you book - no haggling at the roadside, no surprise charges after.</p>
+      </div>
+      <div class="feature">
+        <div class="photo-slot"><img src="images/couriers.webp" alt=""></div>
+        <h3>Verified couriers</h3>
+        <p>Every courier's identity and vehicle are checked before they're approved to deliver.</p>
+      </div>
+      <div class="feature">
+        <div class="photo-slot"><img src="images/tracking.webp" alt=""></div>
+        <h3>Track it the whole way</h3>
+        <p>Live GPS from pickup to drop-off, with direct in-app chat - no guessing where your package is.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="safety">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow-badge">Safety</span>
+      <h2>Your safety <mark>comes first</mark></h2>
+      <p>Stay on the safe side with GoCab</p>
+    </div>
+    <div class="safety-card">
+      <div>
+        <h3>We want everyone on the same page about safety</h3>
+        <p>That's why we call this our safety pact - a 3-sided agreement between senders, couriers, and GoCab, with mutual responsibilities on every single trip.</p>
+        <a href="https://api.gocablogistics.com/support" class="btn btn-dark">Learn more</a>
+      </div>
+      <div class="safety-visual">
+        <div class="safety-wheel">
+          <span class="label l1">Courier</span>
+          <span class="label l2">Sender</span>
+          <span class="label l3">GoCab</span>
+          <div class="center"><img src="images/gocab-logo.png" alt="" style="width:22px;height:22px"></div>
+        </div>
+        <div style="width:160px;aspect-ratio:1;border-radius:50%;overflow:hidden;"><img src="images/safety.webp" alt="" style="width:100%;height:100%;object-fit:cover;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <div class="download">
+      <h2>Get GoCab today</h2>
+      <p>Available now on iOS and Android.</p>
+      <div class="download-buttons">
+        <a href="https://apps.apple.com/ng/app/gocab-logistics/id6824059849" class="store-btn">
+          <i class="fa-brands fa-apple"></i>
+          <span class="labels"><small>Download on the</small><strong>App Store</strong></span>
+        </a>
+        <a href="https://play.google.com/store/apps/details?id=com.gocab.app" class="store-btn">
+          <i class="fa-brands fa-google-play"></i>
+          <span class="labels"><small>Get it on</small><strong>Google Play</strong></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <div class="brand">
+          <img src="images/gocab-logo.png" alt="GoCab logo">
+          <div>GoCab<small style="color:rgba(255,255,255,0.5)">LOGISTICS</small></div>
+        </div>
+        <p>Bike dispatch, on demand. Connecting senders with independent couriers across Benin.</p>
+
+        <div class="social-row">
+          <a href="https://www.instagram.com/gocab.logistics" aria-label="GoCab on Instagram" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i></a>
+          <a href="https://web.facebook.com/profile.php?id=61553801965019" aria-label="GoCab on Facebook" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="https://x.com/Gocablogistics" aria-label="GoCab on X" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <div>
+          <a href="#services">Services</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#safety">Safety</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>For couriers</h4>
+        <div>
+          <a href="#drive">Drive with us</a>
+          <a href="#drive">Start earning</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <div>
+          <a href="https://api.gocablogistics.com/support">Help center</a>
+          <!-- TODO: confirm this is the correct support email -->
+          <a href="mailto:support@gocablogistics.com" class="footer-email"><i class="fa-solid fa-envelope"></i>support@gocablogistics.com</a>
+          <a href="https://api.gocablogistics.com/privacy">Privacy policy</a>
+          <a href="https://api.gocablogistics.com/terms">Terms &amp; conditions</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Download</h4>
+        <div>
+          <a href="https://apps.apple.com/ng/app/gocab-logistics/id6824059849">App Store</a>
+          <a href="https://play.google.com/store/apps/details?id=com.gocab.app">Google Play</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 GoCab Logistics. All rights reserved.</span>
+      <span>Benin, Nigeria</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
